@@ -1,0 +1,285 @@
+{
+  "name": "Create, start and monitor a Gnani job",
+  "nodes": [
+    {
+      "id": "673cbf12-b44b-4685-b7f8-c4c5f6392874",
+      "name": "Run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "e49d2613-84c7-4f27-a186-d347f8fdd4e5",
+      "name": "Generate speech",
+      "type": "n8n-nodes-gnani.gnani",
+      "typeVersion": 1,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "resource": "speech",
+        "operation": "generateSpeech",
+        "text": "आज मौसम अच्छा है।",
+        "ttsModel": "timbre-v3.0",
+        "voiceV3": "Shivani",
+        "outputField": "data"
+      }
+    },
+    {
+      "id": "2926a358-38f9-4798-b80c-ffde56990ee8",
+      "name": "Create job",
+      "type": "n8n-nodes-gnani.gnani",
+      "typeVersion": 1,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "resource": "batch",
+        "operation": "create",
+        "source": "binary",
+        "batchInput": "data",
+        "batchModel": "prisma-v3.0",
+        "batchHints": "indic-auto"
+      }
+    },
+    {
+      "id": "2845741b-8a31-4dd1-9f8a-f2ecb55b2a4c",
+      "name": "Start job",
+      "type": "n8n-nodes-gnani.gnani",
+      "typeVersion": 1,
+      "position": [
+        700,
+        0
+      ],
+      "parameters": {
+        "resource": "batch",
+        "operation": "start",
+        "jobId": "={{ $json.job_id }}"
+      }
+    },
+    {
+      "id": "c2bdd1e5-99af-456f-a5b2-d11de8ff78b8",
+      "name": "Initialize polling",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "return {json:{job_id:$json.job_id, polls:0, deadline:Date.now()+4*60*60*1000}};"
+      }
+    },
+    {
+      "id": "f50cbb59-fe04-406b-a6db-d2031b9214f0",
+      "name": "Wait",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1140,
+        0
+      ],
+      "parameters": {
+        "amount": 90,
+        "unit": "seconds"
+      },
+      "webhookId": "2f16f95e-dad7-488d-81d8-43431127dedf"
+    },
+    {
+      "id": "1ae531d3-2d25-4904-a12d-f35375a524aa",
+      "name": "Get status",
+      "type": "n8n-nodes-gnani.gnani",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        0
+      ],
+      "parameters": {
+        "resource": "batch",
+        "operation": "get",
+        "jobId": "={{ $json.job_id }}"
+      }
+    },
+    {
+      "id": "16881b55-bd72-4638-9f39-c66e251978bb",
+      "name": "Check status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1580,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const {job_id,polls,deadline}=$('Wait').item.json;\nconst status=$json.status;\nconst done=['COMPLETED','PARTIAL_FAILURE'].includes(status);\nif(['FAILED','CANCELLED','START_FAILED'].includes(status)) throw new Error(job_id+' ended with '+status);\nif(!done && (polls+1>=160 || Date.now()>=deadline)) throw new Error('Polling limit reached for '+job_id);\nreturn {json:{job_id,polls:polls+1,deadline,done}};"
+      }
+    },
+    {
+      "id": "bfadb07e-ba58-49b1-9344-9fde2de7e55d",
+      "name": "Results ready",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1800,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ae2d3414-5a6c-4d6a-9395-4d2917f6c9fb",
+              "leftValue": "={{ $json.done }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6d7593f7-51f8-44ee-9fa7-040365a1de05",
+      "name": "Download transcripts",
+      "type": "n8n-nodes-gnani.gnani",
+      "typeVersion": 1,
+      "position": [
+        2020,
+        0
+      ],
+      "parameters": {
+        "resource": "batch",
+        "operation": "download",
+        "jobId": "={{ $json.job_id }}"
+      }
+    }
+  ],
+  "connections": {
+    "Run": {
+      "main": [
+        [
+          {
+            "node": "Generate speech",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate speech": {
+      "main": [
+        [
+          {
+            "node": "Create job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create job": {
+      "main": [
+        [
+          {
+            "node": "Start job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start job": {
+      "main": [
+        [
+          {
+            "node": "Initialize polling",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Initialize polling": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Get status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get status": {
+      "main": [
+        [
+          {
+            "node": "Check status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check status": {
+      "main": [
+        [
+          {
+            "node": "Results ready",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Results ready": {
+      "main": [
+        [
+          {
+            "node": "Download transcripts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
