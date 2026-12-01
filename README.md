@@ -16,7 +16,7 @@ Create a **Gnani AI API** credential and enter your Speech API key. The default 
 
 Both speech operations support v2.5 and v3.0. Prisma v3.0 defaults to automatic detection. Use Additional Options for context, language, speed or output format. Timbre v3.0 supports expressive tags in the text. WAV, MP3 and OGG include container headers. Raw PCM and G.711 need an appropriately configured player. Bulk TTS processes one input item at a time.
 
-Direct Batch uploads accept up to 10 MB per audio file or 50 MB per ZIP. Use public storage paths for large audio. The documented presigned-upload creation endpoint returned HTTP 404 during live testing; use direct uploads or public paths when that endpoint is unavailable. The node caps buffered presigned uploads at 64 MiB. Keep signed storage URLs private. If a write times out, inspect the job or account before using n8n's Retry On Fail setting.
+Direct Batch uploads accept up to 10 MB per audio file or 50 MB per ZIP. For larger inputs, the node can submit public storage paths. The node caps buffered presigned uploads at 64 MiB. Keep signed storage URLs private. If a write times out, inspect the job before using n8n's Retry On Fail setting.
 
 ## Try a workflow
 
@@ -50,9 +50,13 @@ The default suite uses two REST calls in each direction and one direct Batch job
 | Capability | Evidence from local development |
 |---|---|
 | REST STT and TTS | All 76 voices completed a round trip through the packaged node in local n8n 2.49.8. See the [per-voice test report](docs/gnani-voice-results.csv) for transcripts and retry history. |
-| Batch | A direct v2.5 job completed and its transcript was downloaded through the packed node. Presigned v3.0 job creation returned 404. Pagination, expired links, and partial files have offline tests. |
+| Direct Batch v2.5 | A single audio file completed the full workflow in local n8n, from upload and job start to transcript download. |
+| Direct Batch v3.0 | Live verification from job creation through transcript download is still pending. |
+| Presigned Batch v3.0 | Job creation returned HTTP 404 through the node and in a direct authenticated request. Gnani never issued an upload URL, so the upload and subsequent job steps remain unverified. See the [recorded request](docs/api-contract.md). |
 | Catalog and formats | Each voice generated a non-silent 16 kHz mono PCM WAV. Each v2.5 voice used its preferred language. The v3.0 samples covered all ten languages, with one language per voice. |
 | Realtime | [Architecture assessment and reference client](docs/realtime-design.md). Browser-to-provider streaming is unverified. |
+
+ZIP and public-path Batch submissions also lack a recorded live end-to-end run. Offline tests cover pagination, expired links and partial file results.
 
 ### Voice test results
 
@@ -68,6 +72,12 @@ The run completed on December 1, 2026, using package commit `03353b9`. Each test
 
 Across all 76 transcripts, 66 matched the source after normalizing punctuation and case. Nine differed only in Telugu word spacing, and Poorvi rendered the English word “nice” in Devanagari as “नाइस”.
 
-See the [API contract](docs/api-contract.md) for endpoint-specific settings. For release, configure npm Trusted Publishing for `ANAMASGARD/n8n-gnani-node` and `publish.yml`, review the version and changelog, and publish through the repository's tag-triggered workflow with provenance. Verify the published version with the scanner before submission to the n8n Creator Portal.
+See the [API contract](docs/api-contract.md) for endpoint-specific settings.
+
+## First release
+
+The package already declares version `0.1.0`. When ready to publish, tag the tested `main` commit `0.1.0` and push that tag. GitHub Actions checks the tag against the package version, runs the tests and package scan, and publishes with npm provenance. Configure either the `NPM_TOKEN` Actions secret or an npm trusted publisher for `publish.yml`. [Publish workflow](https://github.com/ANAMASGARD/n8n-gnani-node/blob/main/.github/workflows/publish.yml)
+
+After publication, verify the registry provenance and scan `n8n-nodes-gnani@0.1.0` before submitting it for verification. [n8n Creator Portal](https://creators.n8n.io/nodes)
 
 [MIT license](LICENSE)
