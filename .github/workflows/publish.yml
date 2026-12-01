@@ -40,12 +40,12 @@
 # ─── TAG CONVENTION ────────────────────────────────────────────────────────────
 #
 # This workflow triggers on tags matching "*.*.*" (e.g. 0.2.0).
-# If you prefer tags with a "v" prefix (e.g. v0.2.0), change the filter to:
-#   tags: ['v*.*.*']
+# The tag must equal the package.json version exactly, without a "v" prefix.
 #
 # ─── RELEASE PROCESS ───────────────────────────────────────────────────────────
 #
-# Run the following command locally to start an interactive release:
+# The initial 0.1.0 is already in package.json. Tag the tested main commit
+# with 0.1.0 when ready to publish it. For subsequent version bumps, run:
 #
 #   npm run release
 #
@@ -58,7 +58,6 @@ on:
   push:
     tags:
       # Matches 0.1.0, 1.2.3, 2.0.0-rc.1, etc.
-      # See "TAG CONVENTION" above if you prefer tags with a "v" prefix.
       - '*.*.*'
 
 jobs:

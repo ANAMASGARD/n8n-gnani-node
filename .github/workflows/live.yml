@@ -20,7 +20,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - name: Install isolated n8n
-        run: npm exec --yes --package=npm@11.21.3 -- npm install --prefix "$RUNNER_TEMP/runtime" n8n@2.49.8 --no-audit --no-fund
+        run: bash scripts/install-test-runtime.sh "$RUNNER_TEMP/runtime"
       - name: Exercise the packed node
         env:
           GNANI_API_KEY: ${{ secrets.GNANI_API_KEY }}

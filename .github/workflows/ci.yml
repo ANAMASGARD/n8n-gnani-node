@@ -43,5 +43,5 @@ jobs:
 
       - name: Check the tarball in n8n
         run: |
-          npm exec --yes --package=npm@11.21.3 -- npm install --prefix "$RUNNER_TEMP/runtime" n8n@2.49.8 --no-audit --no-fund
+          bash scripts/install-test-runtime.sh "$RUNNER_TEMP/runtime"
           N8N_BIN="$RUNNER_TEMP/runtime/node_modules/.bin/n8n" npm run test:package

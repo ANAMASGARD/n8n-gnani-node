@@ -3,10 +3,15 @@ set -euo pipefail
 umask 077
 dir=$(mktemp -d)
 trap 'if [[ -n "${pid:-}" ]]; then kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; fi; rm -rf "$dir"' EXIT
-tarball=$(npm pack --silent --pack-destination "$dir")
 nodes="$dir/.n8n/nodes"
-mkdir -p "$nodes"
-npm install --prefix "$nodes" --ignore-scripts --legacy-peer-deps --no-audit --no-fund "$dir/$tarball" >/dev/null
+if [[ -n "${PACKAGE_TEST_NODES_DIR:-}" ]]; then
+  mkdir -p "$dir/.n8n"
+  ln -s "$(realpath "$PACKAGE_TEST_NODES_DIR")" "$nodes"
+else
+  tarball=$(npm pack --silent --pack-destination "$dir")
+  mkdir -p "$nodes"
+  npm install --prefix "$nodes" --ignore-scripts --legacy-peer-deps --no-audit --no-fund "$dir/$tarball" >/dev/null
+fi
 export N8N_USER_FOLDER="$dir" N8N_PORT="${PACKAGE_TEST_PORT:-15679}" N8N_LISTEN_ADDRESS=127.0.0.1 N8N_DIAGNOSTICS_ENABLED=false N8N_RUNNERS_BROKER_PORT="${PACKAGE_TEST_BROKER_PORT:-15680}"
 runner=$(command -v "${N8N_BIN:-n8n}") || { echo 'Set N8N_BIN to the installed n8n executable' >&2; exit 1; }
 export NODE_PATH=$(cd "$(dirname "$(realpath "$runner")")/../.." && pwd)
