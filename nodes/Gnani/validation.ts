@@ -1,7 +1,7 @@
 import type { IDataObject } from 'n8n-workflow';
 import { validateLanguages } from './catalog';
 import { object } from './transport';
-function stringList(value: unknown): string[] {
+export function stringList(value: unknown): string[] {
 	const entries =
 		typeof value === 'string'
 			? value.trim().startsWith('[')

@@ -1,4 +1,4 @@
-import { validateSettings } from './validation';
+import { stringList, validateSettings } from './validation';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { NodeApiError, NodeOperationError } from 'n8n-workflow';
 import type { IDataObject, IExecuteFunctions, INodeExecutionData } from 'n8n-workflow';
@@ -28,17 +28,29 @@ async function createJob(
 	const model = param('batchModel');
 	const v3 = model === 'prisma-v3.0';
 	const extra = ctx.getNodeParameter(v3 ? 'batchV3Options' : 'batchV2Options', i, {});
-	const config = {
+	const config: IDataObject = {
 		...(object(extra) ? extra : {}),
 		model,
 		language_code: param(v3 ? 'batchHints' : 'batchLanguages'),
 	};
+	for (const name of ['keyterms', 'speaker_names', 'bias_list']) {
+		if (typeof config[name] === 'string') config[name] = stringList(config[name]);
+	}
 	validateSettings(config, true);
+	const callback = String(ctx.getNodeParameter('callbackUrl', i, '') ?? '').trim();
+	if (callback) {
+		const url = URL.parse(callback);
+		if (!url || url.protocol !== 'https:' || url.username || url.password || url.hash)
+			throw new Error(
+				'Supply an HTTPS completion webhook URL without user information or a fragment',
+			);
+	}
 	const source = op === 'createUpload' ? 'presigned' : param('source');
 	let body: FormData | IDataObject;
 	if (source === 'binary') {
 		const form = new FormData();
 		form.append('config', JSON.stringify(config));
+		if (callback) form.append('callback_url', callback);
 		const field = param('batchInput');
 		const isZip = /\.zip$/i.test(ctx.helpers.assertBinaryData(i, field).fileName ?? '');
 		const { file, bytes, name } = await audioInput(ctx, i, field, isZip ? 50_000_000 : 10_000_000);
@@ -48,6 +60,7 @@ async function createJob(
 	} else if (source === 'url') {
 		body = {
 			config,
+			...(callback && { callback_url: callback }),
 			source: {
 				type: 'cloud_storage',
 				auth: { mode: 'public' },
@@ -60,6 +73,7 @@ async function createJob(
 	} else
 		body = {
 			config,
+			...(callback && { callback_url: callback }),
 			source: { type: 'direct_upload_url', files: [{ filename: param('filename') }] },
 		};
 	const result = (

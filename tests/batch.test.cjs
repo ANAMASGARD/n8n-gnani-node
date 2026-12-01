@@ -114,3 +114,78 @@ test('Create Upload Job sends the documented Prisma v3 presigned request', async
 	const [result] = await batch(ctx, 0, 'createUpload');
 	assert.equal(result.json.job_id, 'job');
 });
+
+test('public URL and presigned jobs send the webhook beside the Batch config', async () => {
+	const callbackUrl = 'https://workflow.example/finished?job=batch';
+	for (const op of ['create', 'createUpload']) {
+		const ctx = context(
+			{
+				source: 'url',
+				paths: 'https://media.example/test.wav',
+				filename: 'test.wav',
+				batchModel: 'prisma-v3.0',
+				batchHints: 'en-IN',
+				callbackUrl,
+				batchV3Options: { keyterms: 'Perumal, Kaveri' },
+			},
+			({ body }) => {
+				assert.equal(body.callback_url, callbackUrl);
+				assert.deepEqual(body.config, {
+					model: 'prisma-v3.0',
+					language_code: 'en-IN',
+					keyterms: ['Perumal', 'Kaveri'],
+				});
+				return { job_id: 'job', uploads: [{ url: 'https://storage.example/upload' }] };
+			},
+		);
+		ctx.getCredentials = async () => ({ apiKey: 'test' });
+		ctx.getInputData = () => [{ json: {} }];
+		await batch(ctx, 0, op);
+	}
+});
+
+test('multipart jobs send the optional callback and preserve the uploaded bytes', async () => {
+	const callbackUrl = 'https://workflow.example/done';
+	for (const value of ['', callbackUrl]) {
+		const bytes = Buffer.from('fixture');
+		const ctx = context(
+			{
+				source: 'binary',
+				batchModel: 'prisma-v2.5',
+				batchLanguages: 'en-IN',
+				batchInput: 'data',
+				batchV2Options: { bias_list: '["Gnani"]' },
+				callbackUrl: value,
+			},
+			async ({ body }) => {
+				assert.ok(body instanceof FormData);
+				assert.equal(body.get('callback_url'), value || null);
+				assert.deepEqual(JSON.parse(body.get('config')).bias_list, ['Gnani']);
+				const file = body.get('files');
+				assert.equal(file.name, 'speech.zip');
+				assert.deepEqual(Buffer.from(await file.arrayBuffer()), bytes);
+				return { job_id: 'job' };
+			},
+		);
+		ctx.helpers.assertBinaryData = () => ({
+			data: bytes.toString('base64'),
+			fileName: 'speech.zip',
+			mimeType: 'application/zip',
+		});
+		ctx.helpers.getBinaryDataBuffer = async () => bytes;
+		await batch(ctx, 0, 'create');
+	}
+});
+
+test('invalid webhook URLs fail before a job is created', async () => {
+	for (const callbackUrl of [
+		'bad url',
+		'http://workflow.example',
+		'https://user@workflow.example',
+	]) {
+		const ctx = context({ batchModel: 'prisma-v3.0', batchHints: 'indic-auto', callbackUrl }, () =>
+			assert.fail(),
+		);
+		await assert.rejects(batch(ctx, 0, 'create'), /HTTPS completion webhook URL/);
+	}
+});

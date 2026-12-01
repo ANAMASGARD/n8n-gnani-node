@@ -193,6 +193,14 @@ export const fields: Field[] = [
 	}),
 	show(options('Source', 'source', ['url', 'binary']), { operation: ['create'] }),
 	show(
+		{
+			...text('Completion Webhook URL', 'callbackUrl'),
+			description:
+				'Optional HTTPS endpoint that receives the terminal job status and transcripts from Gnani',
+		},
+		{ operation: ['create', 'createUpload'] },
+	),
+	show(
 		{ ...text('Source URLs (One per Line)', 'paths'), typeOptions: { rows: 3 } },
 		{ operation: ['create'], source: ['url'] },
 	),
