@@ -46,7 +46,7 @@ export function validateSettings(config: IDataObject, batch: boolean) {
 		if (words.length > 100 || words.some((w) => !/^\p{L}[\p{L}\p{M}]*$/u.test(w)))
 			throw new Error('Boost words must contain only letters');
 	}
-	if (config.enable_substitution && config.substitution_map !== undefined) {
+	if (config.substitution_map !== undefined) {
 		const rules =
 			typeof config.substitution_map === 'string'
 				? JSON.parse(config.substitution_map)

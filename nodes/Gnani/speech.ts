@@ -1,6 +1,6 @@
 import { validateSettings } from './validation';
 import { rates, bitrates, speechLanguages } from './catalog';
-import type { IExecuteFunctions, INodeExecutionData } from 'n8n-workflow';
+import type { IDataObject, IExecuteFunctions, INodeExecutionData } from 'n8n-workflow';
 import voices from './voices.json';
 import { request, audioInput, object } from './transport';
 export const formats = {
@@ -43,10 +43,7 @@ export async function speech(
 		form.append('audio_file', new Blob([new Uint8Array(bytes)], { type: file.mimeType }), name);
 		form.append('model', model);
 		form.append('language_code', language);
-		const extra = ctx.getNodeParameter('sttOptions', i, {}) as Record<
-			string,
-			string | number | boolean
-		>;
+		const extra = ctx.getNodeParameter('sttOptions', i, {}) as IDataObject;
 		const fields =
 			model === 'prisma-v3.0'
 				? [
@@ -76,7 +73,13 @@ export async function speech(
 			},
 			false,
 		);
-		for (const key of fields) if (extra[key] !== undefined) form.append(key, String(extra[key]));
+		for (const key of fields) {
+			const value = extra[key];
+			if (value === undefined) continue;
+			const field =
+				key === 'substitution_map' && Array.isArray(value) ? JSON.stringify(value) : String(value);
+			form.append(key, field);
+		}
 		const { body } = await request(ctx, i, '/stt/v3', { method: 'POST', body: form });
 		if (!object(body) || typeof body.transcript !== 'string')
 			throw new Error('Expected a transcript in the response');
