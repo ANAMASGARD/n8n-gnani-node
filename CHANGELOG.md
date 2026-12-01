@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.1.0
+## 0.1.1 – December 1, 2026
+
+- Use npm Trusted Publishing for tagged releases and remove the fallback publishing token from the workflow.
+- Link to the published package and document live REST round trips for both model versions using the registry copy of 0.1.0.
+- Add a speech-only live test mode and check rejection of an invalid credential through n8n.
+- Check the WAVE format identifier before reporting a successful speech-generation credential test.
+
+## 0.1.0 – December 1, 2026
 
 - Add a Gnani AI credential for use with your own Speech API key.
 - Add Prisma REST transcription and Timbre speech generation for v2.5 and v3.0. All 42 v2.5 voices and 34 v3.0 voices completed a WAV round trip through local n8n.
