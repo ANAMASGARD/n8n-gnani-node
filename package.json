@@ -1,12 +1,16 @@
 {
     "name": "n8n-nodes-gnani",
     "version": "0.1.0",
-    "description": "An n8n community node package for Gnani AI",
+    "description": "An n8n community node for Gnani AI speech transcription, speech generation, and batch transcription",
     "license": "MIT",
     "homepage": "https://www.gnani.ai/",
     "keywords": [
         "n8n-community-node-package"
     ],
+    "publishConfig": {
+        "access": "public",
+        "provenance": true
+    },
     "author": {
         "name": "Gaurav Chaudhary",
         "email": "chaudharygaurav2004@gmail.com"

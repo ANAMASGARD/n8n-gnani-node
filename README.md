@@ -1,6 +1,24 @@
 # Gnani AI for n8n
 
-Use your own Gnani API key to transcribe short recordings with Prisma, generate audio with Timbre, or process long recordings with Batch. This community package is in development. To try it locally, use Node 24, run `npm ci`, then `npm run dev`. Open the editor URL printed by the CLI and search for **Gnani AI**.
+Use your own Gnani API key to transcribe short recordings with Prisma, generate audio with Timbre, or process long recordings with Batch.
+
+## Installation
+
+In self-hosted n8n, open **Settings → Community Nodes → Install**, enter `n8n-nodes-gnani`, and select **Install**. Search for **Gnani AI** in the node picker. [n8n installation guide](https://docs.n8n.io/integrations/community-nodes/installation/gui-install/)
+
+For a manual installation, run one of these commands in the `nodes` directory of your n8n user folder (usually `~/.n8n/nodes`), then restart n8n. All five clients install the same package from npm.
+
+| Client | Install command |
+|---|---|
+| npm | `npm install n8n-nodes-gnani` |
+| pnpm | `pnpm add n8n-nodes-gnani` |
+| Bun | `bun add n8n-nodes-gnani` |
+| Yarn | `yarn add n8n-nodes-gnani` |
+| Deno | `deno add npm:n8n-nodes-gnani` |
+
+n8n runs the installed node on Node.js and provides the `n8n-workflow` peer. In a dedicated pnpm nodes directory, set `autoInstallPeers: false` in `pnpm-workspace.yaml` to use that peer. For modern Yarn, set `nodeLinker: node-modules` in `.yarnrc.yml`. For Deno, set `"nodeModulesDir": "auto"` in `deno.json`. These layouts let n8n discover the package in `node_modules`.
+
+If a client reports that a new version is quarantined or too recent, retry after its configured minimum package age has elapsed.
 
 ## Credentials
 
@@ -24,7 +42,7 @@ Import one of the [example workflows](examples/) and select your own credential 
 
 ## Development and verification
 
-Use Node 24.18.0, n8n 2.49.8, n8n-workflow 2.49.6 and node CLI 0.58.8 to reproduce the local checks. Set `N8N_BIN` to the executable for a separate n8n installation, or put `n8n` on PATH.
+Use Node 24.18.0, n8n 2.49.8, n8n-workflow 2.49.6 and node CLI 0.58.8 to reproduce the local checks. Run `npm ci` and `npm run dev` to start the development editor. For the package test, set `N8N_BIN` to the executable for a separate n8n installation, or put `n8n` on PATH.
 
 ```sh
 npm ci
@@ -36,7 +54,7 @@ npm run test:package
 npm run scan
 ```
 
-The package test installs a tarball into a temporary n8n user folder and checks the editor's registered node and credential types. The scanner uses npm 11 because its pack-file parser expects that version's JSON format. Live tests run separately with small synthetic phrases. They create billable requests and jobs. To opt in locally:
+The package test installs a tarball into a temporary n8n user folder and checks the editor's registered node and credential types. To test a package-manager installation, point `PACKAGE_TEST_NODES_DIR` at a test project containing the installed package in `node_modules`. The scanner uses npm 11 because its pack-file parser expects that version's JSON format. Live tests run separately with small synthetic phrases. They create billable requests and jobs. To opt in locally:
 
 ```bash
 read -rsp 'Gnani test key: ' GNANI_API_KEY
