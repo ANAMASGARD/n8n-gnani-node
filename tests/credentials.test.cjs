@@ -1,7 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { Gnani } = require('../dist/nodes/Gnani/Gnani.node');
-const testKey = new Gnani().methods.credentialTest.testKey;
+const { GnaniApi } = require('../dist/credentials/GnaniApi.credentials');
+const testKey = new GnaniApi().test;
 test('default credential test reads one job without spending credits', async () => {
 	let request;
 	const result = await testKey.call(
