@@ -24,7 +24,9 @@ If a client reports that a new version is quarantined or too recent, retry after
 
 ## Credentials
 
-Create a **Gnani AI API** credential and enter your Speech API key. The default connection test reads one Batch job and reports Batch access. For a TTS-only key, turn on **Test Using Speech Generation**. Each test or save can then generate a short sample and consume credits.
+Create a **Gnani AI API** credential and enter your Speech API key. Saving or testing the credential checks Batch read access by requesting at most one job. This check uses no speech credits.
+
+A TTS-only key can show **Forbidden** on the Batch check. Save the credential, select it in **Generate Speech**, and run the node with a short phrase and **WAV** output. A successful execution returns a validated WAV file. Generating the sample uses speech credits. [Example workflow](https://github.com/ANAMASGARD/n8n-gnani-node/blob/main/examples/generate-speech.json)
 
 ## Operations
 
@@ -69,7 +71,7 @@ unset GNANI_API_KEY
 
 The default suite makes one synthesis and one transcription request per model version, then runs one direct Batch job per version. Set `GNANI_SPEECH_ONLY=1` for REST round trips alone, or `GNANI_SMOKE_MODEL=3.0` for v3.0 alone. Set `GNANI_PRESIGNED_TEST=1` to exercise presigned upload on the v3.0 job. Set `GNANI_EXISTING_JOB_ID` to check a previously completed job's transcript. The suite also checks the selected credential's Batch read access and verifies that Gnani rejects a random key.
 
-For credential checks alone, set `GNANI_CREDENTIAL_ONLY=1`. To also generate a short sample, set `GNANI_CREDENTIAL_SCOPE=batch-and-tts` for a key with both services or `GNANI_CREDENTIAL_SCOPE=tts-only` for a TTS-only key. The latter checks that Batch access is denied before testing speech generation.
+For credential checks alone, set `GNANI_CREDENTIAL_ONLY=1`. To also run **Generate Speech** once, set `GNANI_CREDENTIAL_SCOPE=batch-and-tts` for a key with both services or `GNANI_CREDENTIAL_SCOPE=tts-only` for a TTS-only key. The latter checks that Batch access is denied, verifies the generated WAV, and exits.
 
 | Capability | Evidence from local development |
 |---|---|
