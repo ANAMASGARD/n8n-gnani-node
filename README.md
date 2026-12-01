@@ -36,6 +36,8 @@ Both speech operations support v2.5 and v3.0. Prisma v3.0 defaults to automatic 
 
 Direct Batch uploads accept up to 10 MB per audio file or 50 MB per ZIP. For larger inputs, the node can submit public storage paths. The node caps buffered presigned uploads at 64 MiB. Keep signed storage URLs private. If a write times out, inspect the job before using n8n's Retry On Fail setting.
 
+To receive a completion notification, set **Completion Webhook URL** when creating the job. Use the production HTTPS URL of an active n8n Webhook workflow you control. Gnani sends a POST with the job ID, terminal event and available transcripts. A receiver can match the job ID to one it created and use **Get Job** to verify its status. Polling also works if delivery is delayed or interrupted. [Gnani Batch webhooks](https://docs.gnani.ai/api/STTBatch/Introduction#webhooks)
+
 ## Try a workflow
 
 Import one of the [example workflows](examples/) and select your own credential on each Gnani node. Start with [the round trip](examples/round-trip.json) to generate a WAV and feed it directly into transcription. The [Batch example](examples/batch.json) waits 90 seconds between checks and reports the job ID on timeout. It downloads available transcripts on partial success and preserves failed-file records.
@@ -70,13 +72,14 @@ For credential checks alone, set `GNANI_CREDENTIAL_ONLY=1`. To also generate a s
 | Capability | Evidence from local development |
 |---|---|
 | REST STT and TTS | All 76 voices completed a round trip through the packaged node in local n8n 2.49.8. See the [per-voice test report](docs/gnani-voice-results.csv) for transcripts and retry history. |
-| Direct Batch v2.5 | A single audio file completed the full workflow in local n8n, from upload and job start to transcript download. |
-| Direct Batch v3.0 | Live verification from job creation through transcript download is still pending. |
+| Direct Batch v2.5 | A synthetic two-voice recording completed from upload to transcript download. Gnani returned two distinct speaker labels with diarization enabled. |
+| Direct Batch v3.0 | An audio file completed from upload through transcript download. A two-file ZIP returned two completed file records and two transcripts. |
+| Other Batch inputs and controls | A public HTTPS recording completed on v2.5. Cancelling a newly created v3.0 job returned a terminal cancelled state. |
 | Presigned Batch v3.0 | Job creation returned HTTP 404 through the node and in a direct authenticated request. Gnani never issued an upload URL, so the upload and subsequent job steps remain unverified. See the [recorded request](docs/api-contract.md). |
 | Catalog and formats | Each voice generated a non-silent 16 kHz mono PCM WAV. Each v2.5 voice used its preferred language. The v3.0 samples covered all ten languages, with one language per voice. |
 | Realtime | [Architecture assessment and reference client](docs/realtime-design.md). Browser-to-provider streaming is unverified. |
 
-ZIP and public-path Batch submissions also lack a recorded live end-to-end run. Offline tests cover pagination, expired links and partial file results.
+Contract tests cover the optional webhook field across multipart and JSON submissions, pagination, expired links and partial file results. Live callback delivery to a recipient is pending.
 
 ### Voice test results
 
