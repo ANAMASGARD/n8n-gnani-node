@@ -1,6 +1,8 @@
+![Gnani AI — The Frontier AI Company](https://raw.githubusercontent.com/ANAMASGARD/n8n-gnani-node/1d49dad1452e598ee9faee235c5ee8ee8abc29bb/docs/assets/gnani-banner.png)
+
 # Gnani AI for n8n
 
-Use your own Gnani API key to transcribe short recordings with Prisma, generate audio with Timbre, or process long recordings with Batch.
+An n8n community node for Gnani AI’s speech APIs in 10 languages, including Hindi, Tamil, and Indian English. Use Prisma to transcribe a recording or a batch of files. Generate speech with a choice of 76 voices across Timbre v2.5 and v3.0.
 
 ## Installation
 

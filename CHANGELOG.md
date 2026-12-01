@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 – December 1, 2026
+
+- Add the Gnani banner and a description of the supported speech APIs to the repository and npm README.
+- Support an optional HTTPS completion webhook when creating Batch jobs. Send keyterms, speaker names and boost words as lists.
+- Verify direct and ZIP uploads on Prisma v3.0, public HTTPS input and diarization on v2.5, and cancellation before start. Presigned job creation still returns HTTP 404 for the tested account. Live callback delivery is pending.
+
 ## 0.1.1 – December 1, 2026
 
 - Use npm Trusted Publishing for tagged releases and remove the fallback publishing token from the workflow.
