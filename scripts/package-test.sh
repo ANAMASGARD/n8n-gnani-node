@@ -19,15 +19,27 @@ for ((attempt=0;attempt<120;attempt++)); do
   sleep 1
 done
 curl -fsS -c "$dir/cookie" -H 'Content-Type: application/json' -d '{"email":"test@example.invalid","firstName":"Package","lastName":"Test","password":"TemporaryTest42!"}' "http://127.0.0.1:$N8N_PORT/rest/owner/setup" >/dev/null
-for kind in nodes credentials; do curl -b "$dir/cookie" -fsS "http://127.0.0.1:$N8N_PORT/types/$kind.json" > "$dir/$kind.json"; done
-node - "$dir" <<'JS'
-const fs=require('node:fs'),assert=require('node:assert/strict'),dir=process.argv[2];
-for(const [kind,name] of [['nodes','n8n-nodes-gnani.gnani'],['credentials','gnaniApi']]){
- const records=JSON.parse(fs.readFileSync(dir+'/'+kind+'.json'));
- assert.ok(records.some(x=>x.name===name),'missing '+name);
+# n8n can still be rewriting its type catalogs after the readiness check passes.
+check_registered_type() {
+  local kind=$1 name=$2 attempt
+  local file="$dir/$kind.json"
+  for attempt in {1..5}; do
+    if curl -fsS -b "$dir/cookie" -o "$file" "http://127.0.0.1:$N8N_PORT/types/$kind.json" &&
+      node -e '
+        const [file, name] = process.argv.slice(1);
+        const records = require(file);
+        process.exitCode = records.some(record => record.name === name) ? 0 : 1;
+      ' "$file" "$name"; then
+      return 0
+    fi
+    if (( attempt < 5 )); then sleep 1; fi
+  done
+  echo "Could not find $name in a complete n8n $kind catalog" >&2
+  return 1
 }
-assert.ok(fs.existsSync(dir+'/.n8n/nodes/node_modules/n8n-nodes-gnani/dist/nodes/Gnani/gnani.svg'));
-JS
+check_registered_type nodes n8n-nodes-gnani.gnani
+check_registered_type credentials gnaniApi
+test -f "$nodes/node_modules/n8n-nodes-gnani/dist/nodes/Gnani/gnani.svg"
 if [[ -n "${CHROME_BIN:-}" ]]; then node scripts/editor-check.cjs "$dir"; fi
 if [[ "${RUN_GNANI_LIVE:-0}" == 1 ]]; then
   node -e 'process.stdout.write(JSON.stringify({credentials:{id:"",name:"Gnani test",type:"gnaniApi",data:{apiKey:process.env.GNANI_API_KEY,testTts:false}}}))' |
