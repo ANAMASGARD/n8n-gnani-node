@@ -4,7 +4,7 @@ Use your own Gnani API key to transcribe short recordings with Prisma, generate 
 
 ## Installation
 
-In self-hosted n8n, open **Settings → Community Nodes → Install**, enter `n8n-nodes-gnani`, and select **Install**. Search for **Gnani AI** in the node picker. [n8n installation guide](https://docs.n8n.io/integrations/community-nodes/installation/gui-install/)
+In self-hosted n8n, open **Settings → Community Nodes → Install**, enter `n8n-nodes-gnani`, and select **Install**. Search for **Gnani AI** in the node picker. [npm package](https://www.npmjs.com/package/n8n-nodes-gnani) · [n8n installation guide](https://docs.n8n.io/integrations/community-nodes/installation/gui-install/)
 
 For a manual installation, run one of these commands in the `nodes` directory of your n8n user folder (usually `~/.n8n/nodes`), then restart n8n. All five clients install the same package from npm.
 
@@ -63,7 +63,9 @@ npm run test:live
 unset GNANI_API_KEY
 ```
 
-The default suite uses two REST calls in each direction and one direct Batch job per Prisma version. Set `GNANI_SMOKE_MODEL=3.0` to run just v3.0. To exercise the presigned route in place of direct upload on that job, set `GNANI_PRESIGNED_TEST=1`. Set `GNANI_EXISTING_JOB_ID` for a read-only result-download check.
+The default suite makes one synthesis and one transcription request per model version, then runs one direct Batch job per version. Set `GNANI_SPEECH_ONLY=1` for REST round trips alone, or `GNANI_SMOKE_MODEL=3.0` for v3.0 alone. Set `GNANI_PRESIGNED_TEST=1` to exercise presigned upload on the v3.0 job. Set `GNANI_EXISTING_JOB_ID` to check a previously completed job's transcript. The suite also checks the selected credential's Batch read access and verifies that Gnani rejects a random key.
+
+For credential checks alone, set `GNANI_CREDENTIAL_ONLY=1`. To also generate a short sample, set `GNANI_CREDENTIAL_SCOPE=batch-and-tts` for a key with both services or `GNANI_CREDENTIAL_SCOPE=tts-only` for a TTS-only key. The latter checks that Batch access is denied before testing speech generation.
 
 | Capability | Evidence from local development |
 |---|---|
@@ -92,10 +94,10 @@ Across all 76 transcripts, 66 matched the source after normalizing punctuation a
 
 See the [API contract](docs/api-contract.md) for endpoint-specific settings.
 
-## First release
+## Releases
 
-The package already declares version `0.1.0`. When ready to publish, tag the tested `main` commit `0.1.0` and push that tag. GitHub Actions checks the tag against the package version, runs the tests and package scan, and publishes with npm provenance. Configure either the `NPM_TOKEN` Actions secret or an npm trusted publisher for `publish.yml`. [Publish workflow](https://github.com/ANAMASGARD/n8n-gnani-node/blob/main/.github/workflows/publish.yml)
+`0.1.0` was published with npm provenance on December 1, 2026. In self-hosted n8n 2.49.8, the public package generated speech and transcribed it back with both v2.5 and v3.0. The release was also installed with npm, pnpm, Bun, Yarn and Deno. [Initial release](https://www.npmjs.com/package/n8n-nodes-gnani/v/0.1.0) · [Provenance](https://registry.npmjs.org/-/npm/v1/attestations/n8n-nodes-gnani@0.1.0)
 
-After publication, verify the registry provenance and scan `n8n-nodes-gnani@0.1.0` before submitting it for verification. [n8n Creator Portal](https://creators.n8n.io/nodes)
+To publish a new version, update the manifest, lockfile and changelog, then push the matching version tag from tested `main`. GitHub Actions authenticates to npm using Trusted Publishing (OIDC), runs the package checks and publishes with provenance. [Publish workflow](https://github.com/ANAMASGARD/n8n-gnani-node/blob/main/.github/workflows/publish.yml)
 
 [MIT license](LICENSE)

@@ -28,5 +28,7 @@ test('credential test distinguishes restricted access from a successful speech t
 			{ data: { apiKey: 'synthetic', testTts } },
 		);
 	assert.equal((await test(403, '', false)).status, 'Error');
+	assert.equal((await test(200, Buffer.from('RIFF0000WAVE'), true)).status, 'OK');
+	assert.equal((await test(200, Buffer.from('RIFF0000WEBP'), true)).status, 'Error');
 	assert.equal((await test(200, Buffer.from('error'), true)).status, 'Error');
 });

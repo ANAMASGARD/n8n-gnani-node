@@ -47,7 +47,9 @@ const testKey: ICredentialTestFunction = async function (credential) {
 					'. Check key, service access and credits.',
 			};
 		const valid = tts
-			? Buffer.isBuffer(result.body) && result.body.toString('ascii', 0, 4) === 'RIFF'
+			? Buffer.isBuffer(result.body) &&
+				result.body.toString('ascii', 0, 4) === 'RIFF' &&
+				result.body.toString('ascii', 8, 12) === 'WAVE'
 			: Array.isArray(JSON.parse(result.body.toString()).data);
 		return valid
 			? { status: 'OK', message: tts ? 'Speech generation verified' : 'Batch read access verified' }

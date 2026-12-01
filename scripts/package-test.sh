@@ -47,9 +47,7 @@ check_registered_type credentials gnaniApi
 test -f "$nodes/node_modules/n8n-nodes-gnani/dist/nodes/Gnani/gnani.svg"
 if [[ -n "${CHROME_BIN:-}" ]]; then node scripts/editor-check.cjs "$dir"; fi
 if [[ "${RUN_GNANI_LIVE:-0}" == 1 ]]; then
-  node -e 'process.stdout.write(JSON.stringify({credentials:{id:"",name:"Gnani test",type:"gnaniApi",data:{apiKey:process.env.GNANI_API_KEY,testTts:false}}}))' |
-    curl -fsS -b "$dir/cookie" -H 'Content-Type: application/json' --data-binary @- "http://127.0.0.1:$N8N_PORT/rest/credentials/test" |
-    node -e 'let data="";process.stdin.on("data",c=>data+=c).on("end",()=>{const r=JSON.parse(data).data;if(r?.status!=="OK")throw Error("Credential read test failed: "+r?.message); console.log(r.message)})'
+  node scripts/check-credentials.mjs "$dir/cookie"
   if [[ "${GNANI_CREDENTIAL_ONLY:-0}" == 1 ]]; then exit 0; fi
   kill "$pid"; wait "$pid" || true; unset pid
   node scripts/live.mjs "$dir" "$runner"

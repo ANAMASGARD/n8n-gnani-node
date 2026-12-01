@@ -74,7 +74,8 @@ if (process.env.GNANI_EXISTING_JOB_ID) {
 }
 for (const [index, version] of ['2.5', '3.0'].entries()) {
 	if (process.env.GNANI_SMOKE_MODEL && process.env.GNANI_SMOKE_MODEL !== version) continue;
-	const skipBatch = !index && process.env.GNANI_SKIP_V25_BATCH === '1';
+	const skipBatch =
+		process.env.GNANI_SPEECH_ONLY === '1' || (!index && process.env.GNANI_SKIP_V25_BATCH === '1');
 	const workflow = JSON.parse(readFileSync('examples/batch.json', 'utf8'));
 	workflow.id = 'gnaniSmoke' + index;
 	workflow.name += ' ' + version;
