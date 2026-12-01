@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><title>Gnani streaming playback test</title>
+<label>Test phrase <input id="phrase" value="Hello from Gnani"></label>
+<button id="play">Play</button><button id="stop" disabled>Stop</button><output id="status"></output>
+<script type="module">
+const get = id => document.getElementById(id);
+let controller, audio;
+get('stop').onclick = () => controller?.abort();
+get('play').onclick = async () => {
+  get('play').disabled = true; get('stop').disabled = false;
+  controller = new AbortController(); audio = new AudioContext();
+  try {
+    await audio.resume();
+    const response = await fetch('/speech/session', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:get('phrase').value}), signal:controller.signal});
+    if (!response.ok) throw Error('Session failed: HTTP '+response.status);
+    let pending='', end=audio.currentTime, complete=false;
+    for await (const chunk of response.body.pipeThrough(new TextDecoderStream())) {
+      pending += chunk;
+      if (pending.length > 1048576) throw Error('Frame too large');
+      let split;
+      while ((split=pending.indexOf('\n'))>=0) {
+        const line=pending.slice(0,split); pending=pending.slice(split+1);
+        if(!line.trim())continue;
+        const record=JSON.parse(line);
+        if(complete)throw Error('Unexpected frame after completion');
+        if(record.type==='complete'){complete=true;continue;}
+        if(record.type!=='audio')throw Error('Unexpected frame');
+        const bytes=Uint8Array.from(atob(record.data), c=>c.charCodeAt(0));
+        if(!bytes.length||bytes.length%2)throw Error('Invalid PCM');
+        const pcm=new DataView(bytes.buffer),buffer=audio.createBuffer(1,bytes.length/2,16000), samples=buffer.getChannelData(0);
+        for(let i=0;i<samples.length;i++)samples[i]=pcm.getInt16(i*2,true)/32768;
+        if(end-audio.currentTime>3)throw Error('Playback queue exceeded three seconds');
+        const source=audio.createBufferSource();source.buffer=buffer;source.connect(audio.destination);
+        end=Math.max(end,audio.currentTime);source.start(end);end+=buffer.duration;
+        get('status').value='Playing';
+      }
+    }
+    if(!complete||pending.trim())throw Error('Incomplete stream');
+    while(audio.currentTime<end&&!controller.signal.aborted)await new Promise(resolve=>setTimeout(resolve,50));
+    get('status').value=controller.signal.aborted?'Stopped':'Complete';
+  } catch(error){get('status').value=error.message;}
+  finally{controller.abort();await audio.close();get('play').disabled=false;get('stop').disabled=true;}
+};
+</script>

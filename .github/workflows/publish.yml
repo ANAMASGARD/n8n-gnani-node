@@ -21,8 +21,8 @@
 #   1. Log in to npmjs.com and open your package's settings.
 #   2. Under "Publish access" → "Trusted Publishers", click "Add a publisher".
 #   3. Select GitHub Actions and fill in:
-#        Repository owner: <your-github-username-or-org>
-#        Repository name:  <your-repo-name>
+#        Repository owner: ANAMASGARD
+#        Repository name:  n8n-gnani-node
 #        Workflow name:    publish.yml
 #        Environment:      (leave blank unless you use GitHub Environments)
 #   4. Leave the NPM_TOKEN secret unset in this repository. GitHub's OIDC
@@ -78,11 +78,17 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 'lts/*'
+          node-version: '24.18.0'
           cache: 'npm'
 
       - name: Install dependencies
         run: 'npm ci'
+
+      - name: Check tag, version and package tests
+        run: |
+          test "$GITHUB_REF_NAME" = "$(node -p "require('./package.json').version")"
+          npm test
+          npm run scan
 
       - name: Release
         # Publishes to npm with a provenance attestation (requires id-token: write above).

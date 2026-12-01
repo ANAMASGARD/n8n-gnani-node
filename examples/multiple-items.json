@@ -1,0 +1,76 @@
+{
+  "name": "Speech generation with a failed item",
+  "nodes": [
+    {
+      "id": "673cbf12-b44b-4685-b7f8-c4c5f6392874",
+      "name": "Run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "549eca1a-c20d-423b-94a6-ca03853bf2f4",
+      "name": "Sample texts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        200,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return ['Hello from Gnani.', '', 'आज मौसम अच्छा है।'].map(text => ({ json: { text } }));"
+      }
+    },
+    {
+      "id": "e49d2613-84c7-4f27-a186-d347f8fdd4e5",
+      "name": "Generate speech",
+      "type": "n8n-nodes-gnani.gnani",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "resource": "speech",
+        "operation": "generateSpeech",
+        "text": "={{ $json.text }}",
+        "ttsModel": "timbre-v3.0",
+        "voiceV3": "Shivani",
+        "outputField": "data"
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Run": {
+      "main": [
+        [
+          {
+            "node": "Sample texts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample texts": {
+      "main": [
+        [
+          {
+            "node": "Generate speech",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

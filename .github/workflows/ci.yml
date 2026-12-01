@@ -21,7 +21,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 'lts/*'
+          node-version: '24.18.0'
           cache: 'npm'
 
       - name: Install dependencies
@@ -32,3 +32,16 @@ jobs:
 
       - name: Run build
         run: 'npm run build'
+
+      - name: Check types and run contract tests
+        run: |
+          npm run typecheck
+          node --test tests/*.test.cjs
+
+      - name: Scan package contents
+        run: npm run scan
+
+      - name: Check the tarball in n8n
+        run: |
+          npm exec --yes --package=npm@11.21.3 -- npm install --prefix "$RUNNER_TEMP/runtime" n8n@2.49.8 --no-audit --no-fund
+          N8N_BIN="$RUNNER_TEMP/runtime/node_modules/.bin/n8n" npm run test:package

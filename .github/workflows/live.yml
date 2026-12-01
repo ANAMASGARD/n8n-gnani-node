@@ -1,0 +1,27 @@
+name: Live Gnani smoke tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    environment: gnani-live
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.18.0'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Install isolated n8n
+        run: npm exec --yes --package=npm@11.21.3 -- npm install --prefix "$RUNNER_TEMP/runtime" n8n@2.49.8 --no-audit --no-fund
+      - name: Exercise the packed node
+        env:
+          GNANI_API_KEY: ${{ secrets.GNANI_API_KEY }}
+        run: N8N_BIN="$RUNNER_TEMP/runtime/node_modules/.bin/n8n" npm run test:live

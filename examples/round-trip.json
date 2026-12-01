@@ -1,0 +1,79 @@
+{
+  "name": "Gnani speech round trip",
+  "nodes": [
+    {
+      "id": "673cbf12-b44b-4685-b7f8-c4c5f6392874",
+      "name": "Run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "e49d2613-84c7-4f27-a186-d347f8fdd4e5",
+      "name": "Generate speech",
+      "type": "n8n-nodes-gnani.gnani",
+      "typeVersion": 1,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "resource": "speech",
+        "operation": "generateSpeech",
+        "text": "आज मौसम अच्छा है।",
+        "ttsModel": "timbre-v3.0",
+        "voiceV3": "Shivani",
+        "outputField": "data"
+      }
+    },
+    {
+      "id": "4f2eed55-b7dd-494d-84f7-9422e63dac71",
+      "name": "Transcribe",
+      "type": "n8n-nodes-gnani.gnani",
+      "typeVersion": 1,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "resource": "speech",
+        "operation": "transcribe",
+        "sttModel": "prisma-v3.0",
+        "languageHints": "indic-auto",
+        "inputField": "data"
+      }
+    }
+  ],
+  "connections": {
+    "Run": {
+      "main": [
+        [
+          {
+            "node": "Generate speech",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate speech": {
+      "main": [
+        [
+          {
+            "node": "Transcribe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

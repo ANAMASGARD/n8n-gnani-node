@@ -1,0 +1,63 @@
+{
+  "name": "Transcribe an uploaded recording",
+  "nodes": [
+    {
+      "id": "1e421814-6097-4a12-a9c2-833d3efd3256",
+      "name": "Audio upload",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "formTitle": "Transcribe a short recording",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "data",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4f2eed55-b7dd-494d-84f7-9422e63dac71",
+      "name": "Transcribe",
+      "type": "n8n-nodes-gnani.gnani",
+      "typeVersion": 1,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "resource": "speech",
+        "operation": "transcribe",
+        "sttModel": "prisma-v3.0",
+        "languageHints": "indic-auto",
+        "inputField": "data"
+      }
+    }
+  ],
+  "connections": {
+    "Audio upload": {
+      "main": [
+        [
+          {
+            "node": "Transcribe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
