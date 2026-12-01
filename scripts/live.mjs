@@ -55,6 +55,20 @@ function executeWorkflow(workflow) {
 		);
 	return result;
 }
+const scope = process.env.GNANI_CREDENTIAL_SCOPE;
+if (scope === 'tts-only' || scope === 'batch-and-tts') {
+	const workflow = JSON.parse(readFileSync('examples/generate-speech.json', 'utf8'));
+	workflow.id = 'gnaniTestSpeechKey';
+	const generate = workflow.nodes.find((node) => node.parameters.operation === 'generateSpeech');
+	generate.credentials = { gnaniApi: { id: credential.id, name: credential.name } };
+	generate.parameters.text = 'Hello';
+	generate.parameters.audioOptions = { language: 'en-IN', container: 'wav' };
+	const result = executeWorkflow(workflow);
+	const [item] = result.runData[generate.name].at(-1).data.main[0];
+	assert.equal(item.binary?.data?.mimeType, 'audio/wav');
+	console.log('Generate Speech verified the key and produced a WAV');
+	if (scope === 'tts-only' || process.env.GNANI_CREDENTIAL_ONLY === '1') process.exit(0);
+}
 if (process.env.GNANI_EXISTING_JOB_ID) {
 	const workflow = JSON.parse(readFileSync('examples/batch.json', 'utf8'));
 	workflow.id = 'gnaniReadResults';

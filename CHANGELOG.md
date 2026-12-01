@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2 – December 1, 2026
+
+- Declare the read-only Batch connection test in the credential metadata used by n8n. Saving a credential checks Batch access even if speech testing was enabled in an earlier release.
+- Verify TTS-only keys by running **Generate Speech** with WAV output. Speech generation now runs only when a workflow requests it.
+
 ## 0.2.1 – December 1, 2026
 
 - Register the connection test on the Gnani AI API credential so n8n can discover it directly. The default test reads one Batch job. The optional speech test checks that Gnani returned a WAV.

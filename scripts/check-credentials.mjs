@@ -8,12 +8,12 @@ const cookie = readFileSync(process.argv[2], 'utf8')
 	.find((fields) => fields[5] === 'n8n-auth');
 assert.ok(cookie?.[6], 'Missing isolated n8n owner session');
 
-async function check(apiKey, testTts = false) {
+async function check(apiKey) {
 	const response = await fetch(`http://127.0.0.1:${process.env.N8N_PORT}/rest/credentials/test`, {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json', Cookie: `n8n-auth=${cookie[6]}` },
 		body: JSON.stringify({
-			credentials: { id: '', name: 'Gnani test', type: 'gnaniApi', data: { apiKey, testTts } },
+			credentials: { id: '', name: 'Gnani test', type: 'gnaniApi', data: { apiKey } },
 		}),
 	});
 	assert.equal(response.status, 200, 'n8n credential test endpoint');
@@ -26,17 +26,12 @@ assert.ok(['batch', 'tts-only', 'batch-and-tts'].includes(scope), 'Unsupported t
 const batch = await check(process.env.GNANI_API_KEY);
 if (scope === 'tts-only') {
 	assert.equal(batch.status, 'Error', 'A TTS-only key must lack Batch access');
-	assert.match(batch.message, /HTTP (401|403)\b/);
+	assert.match(batch.message, /403|forbidden/i);
 } else {
 	assert.equal(batch.status, 'OK', batch.message);
 }
 console.log(batch.message);
-if (scope !== 'batch') {
-	const speech = await check(process.env.GNANI_API_KEY, true);
-	assert.equal(speech.status, 'OK', speech.message);
-	console.log(speech.message);
-}
 const invalid = await check(randomUUID());
 assert.equal(invalid.status, 'Error', 'A random credential must fail');
-assert.match(invalid.message, /HTTP (401|403)\b/);
+assert.match(invalid.message, /401|unauthorized/i);
 console.log('Invalid key rejected by the Batch credential test');

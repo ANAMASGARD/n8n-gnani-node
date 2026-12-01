@@ -139,6 +139,13 @@ test('completed WAV with unknown sizes preserves sample bytes', () => {
 	assert.equal(b.readUInt32LE(16), 2);
 	assert.equal(b[21], 128);
 });
+test('Generate Speech rejects a RIFF file that is not WAV audio', async () => {
+	const ctx = context(
+		[{ ttsModel: 'timbre-v3.0', voiceV3: 'Shivani', text: 'Hello', outputField: 'data' }],
+		() => Buffer.from('RIFF0000WEBP'),
+	);
+	await assert.rejects(speech(ctx, 0, 'generateSpeech'), /Invalid WAV/);
+});
 test('an error object returned as audio never becomes a binary item', async () => {
 	const ctx = context(
 		[
