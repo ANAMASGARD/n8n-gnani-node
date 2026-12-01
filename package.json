@@ -1,6 +1,6 @@
 {
     "name": "n8n-nodes-gnani",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "description": "n8n community node for Gnani AI speech-to-text, text-to-speech, and batch transcription in 10 languages",
     "license": "MIT",
     "homepage": "https://www.gnani.ai/",

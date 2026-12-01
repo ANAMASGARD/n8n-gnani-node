@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 – December 1, 2026
+
+- Register the connection test on the Gnani AI API credential so n8n can discover it directly. The default test reads one Batch job. The optional speech test checks that Gnani returned a WAV.
+
 ## 0.2.0 – December 1, 2026
 
 - Add the Gnani banner and a description of the supported speech APIs to the repository and npm README.

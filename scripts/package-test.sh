@@ -31,19 +31,19 @@ check_registered_type() {
   for attempt in {1..5}; do
     if curl -fsS -b "$dir/cookie" -o "$file" "http://127.0.0.1:$N8N_PORT/types/$kind.json" &&
       node -e '
-        const [file, name] = process.argv.slice(1);
-        const records = require(file);
-        process.exitCode = records.some(record => record.name === name) ? 0 : 1;
-      ' "$file" "$name"; then
+        const [file, name, field] = process.argv.slice(1);
+        const record = require(file).find(entry => entry.name === name);
+        process.exitCode = record && (!field || record[field]) ? 0 : 1;
+      ' "$file" "$name" "${3:-}"; then
       return 0
     fi
     if (( attempt < 5 )); then sleep 1; fi
   done
-  echo "Could not find $name in a complete n8n $kind catalog" >&2
+  echo "Could not find $name${3:+ with $3} in the n8n $kind catalog" >&2
   return 1
 }
 check_registered_type nodes n8n-nodes-gnani.gnani
-check_registered_type credentials gnaniApi
+check_registered_type credentials gnaniApi test
 test -f "$nodes/node_modules/n8n-nodes-gnani/dist/nodes/Gnani/gnani.svg"
 if [[ -n "${CHROME_BIN:-}" ]]; then node scripts/editor-check.cjs "$dir"; fi
 if [[ "${RUN_GNANI_LIVE:-0}" == 1 ]]; then
