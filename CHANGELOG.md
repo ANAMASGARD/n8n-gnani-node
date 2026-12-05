@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 – December 5, 2026
+
+- Add Evon v3.5 chat completions with prompt or message history, reasoning controls, structured output, function calling, web search and server-sent events.
+- Add a Gnani Evon Chat Model for n8n AI Agents and chains using the host's AI node SDK. The model carries tool-call IDs and results across conversation turns.
+- Add an importable voice assistant with Prisma v3.0 transcription, Evon, conversation memory, a calculator and Timbre v3.0 WAV replies.
+
 ## 0.2.2 – December 1, 2026
 
 - Declare the read-only Batch connection test in the credential metadata used by n8n. Saving a credential checks Batch access even if speech testing was enabled in an earlier release.

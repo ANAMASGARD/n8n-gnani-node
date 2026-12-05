@@ -1,6 +1,7 @@
 import { locales, speechLanguages, rates, bitrates } from './catalog';
 import type { INodeProperties } from 'n8n-workflow';
 import voices from './voices.json';
+import { evonOptionFields } from './evon';
 type Field = INodeProperties;
 const text = (displayName: string, name: string, value = ''): Field => ({
 	displayName,
@@ -58,6 +59,7 @@ export const fields: Field[] = [
 		noDataExpression: true,
 		options: [
 			{ name: 'Batch Speech to Text', value: 'batch' },
+			{ name: 'Chat', value: 'chat' },
 			{ name: 'Speech', value: 'speech' },
 		],
 		default: 'speech',
@@ -66,6 +68,84 @@ export const fields: Field[] = [
 		['Transcribe', 'transcribe', 'Transcribe audio'],
 		['Generate Speech', 'generateSpeech', 'Generate speech'],
 	]),
+	op('chat', 'message', [['Message a Model', 'message', 'Message Evon v3.5']]),
+	show(
+		{
+			displayName: 'Input',
+			name: 'chatInput',
+			type: 'options',
+			default: 'prompt',
+			options: [
+				{ name: 'Prompt', value: 'prompt' },
+				{ name: 'Messages (JSON)', value: 'messages' },
+			],
+		},
+		{ resource: ['chat'] },
+	),
+	show(
+		{ ...text('Prompt', 'prompt'), required: true, typeOptions: { rows: 3 } },
+		{ resource: ['chat'], chatInput: ['prompt'] },
+	),
+	show(
+		{ ...text('System Message', 'systemMessage'), typeOptions: { rows: 2 } },
+		{ resource: ['chat'], chatInput: ['prompt'] },
+	),
+	show(
+		{
+			displayName: 'Messages',
+			name: 'messages',
+			type: 'json',
+			required: true,
+			default: '[{"role":"user","content":"Hello"}]',
+			description:
+				'Conversation in chronological order, including any assistant tool calls and tool results',
+		},
+		{ resource: ['chat'], chatInput: ['messages'] },
+	),
+	show(
+		{
+			displayName: 'Stream Events',
+			name: 'streamEvents',
+			type: 'boolean',
+			default: false,
+			description:
+				'Whether to return each server-sent event as a workflow item and forward answer text to a streaming trigger',
+		},
+		{ resource: ['chat'] },
+	),
+	show(
+		{
+			displayName: 'Simplify Output',
+			name: 'simplify',
+			type: 'boolean',
+			default: true,
+			description:
+				'Whether to return the answer, finish reason, token usage, and any tool calls or citations in a single item',
+		},
+		{ resource: ['chat'], streamEvents: [false] },
+	),
+	show(
+		collection('chatOptions', [
+			...evonOptionFields,
+			{
+				displayName: 'Web Search',
+				name: 'webSearch',
+				type: 'boolean',
+				default: false,
+				description:
+					'Whether to let Evon search the web and cite sources using your Gnani search quota',
+			},
+			{
+				displayName: 'API Parameters (JSON)',
+				name: 'apiParameters',
+				type: 'json',
+				default: '{}',
+				description:
+					'Additional Chat Completions parameters such as response_format, tools, tool_choice, top_p, and stop',
+			},
+		]),
+		{ resource: ['chat'] },
+	),
 	op('batch', 'create', [
 		['Create Job', 'create', 'Create a job'],
 		['Create Upload Job', 'createUpload', 'Create an upload job'],

@@ -1,0 +1,245 @@
+{
+  "name": "Gnani conversational voice agent",
+  "nodes": [
+    {
+      "id": "4a77de09-57e7-5fc1-97c2-0de5826f759d",
+      "name": "Ask by voice",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.4,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "formTitle": "Gnani voice assistant",
+        "formDescription": "Upload a short voice question. Use the same private conversation ID for follow-up questions.",
+        "formFields": {
+          "values": [
+            {
+              "fieldName": "audio",
+              "fieldLabel": "Voice question",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".wav,.mp3,.ogg,.flac,.m4a,.aac",
+              "requiredField": true
+            },
+            {
+              "fieldName": "conversation",
+              "fieldLabel": "Private conversation ID",
+              "fieldType": "text",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "appendAttribution": false,
+          "buttonLabel": "Get spoken reply"
+        }
+      },
+      "webhookId": "1835fbd2-6c36-5c71-9277-7b729b4f8bd8"
+    },
+    {
+      "id": "f084ed5d-9650-5478-8882-bb37376b0cb5",
+      "name": "Transcribe with Prisma",
+      "type": "n8n-nodes-gnani.gnani",
+      "typeVersion": 1,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "resource": "speech",
+        "operation": "transcribe",
+        "sttModel": "prisma-v3.0",
+        "inputField": "audio",
+        "languageHints": "indic-auto"
+      }
+    },
+    {
+      "id": "ea0b4b0f-c430-56b1-8d69-09b2d4f012fd",
+      "name": "Voice assistant",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.transcript }}",
+        "options": {
+          "systemMessage": "You are a voice assistant. Answer the most recent spoken question in its language in one short, natural sentence. Use conversation history for follow-up questions. Use the calculator for arithmetic. Speak the final answer in plain text.",
+          "maxIterations": 3
+        }
+      }
+    },
+    {
+      "id": "4666db21-f63e-501a-be33-8efeb1323651",
+      "name": "Speak with Timbre",
+      "type": "n8n-nodes-gnani.gnani",
+      "typeVersion": 1,
+      "position": [
+        800,
+        0
+      ],
+      "parameters": {
+        "resource": "speech",
+        "operation": "generateSpeech",
+        "ttsModel": "timbre-v3.0",
+        "voiceV3": "Shivani",
+        "text": "={{ $json.output }}",
+        "outputField": "data",
+        "audioOptions": {
+          "container": "wav",
+          "sampleRate": "24000"
+        }
+      }
+    },
+    {
+      "id": "2f43481d-36a0-5d59-b58a-eeb11fc8a15c",
+      "name": "Return spoken reply",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        1040,
+        0
+      ],
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "returnBinary",
+        "completionTitle": "Your spoken reply",
+        "completionMessage": "={{ $('Voice assistant').first().json.output }}",
+        "options": {}
+      },
+      "webhookId": "82ff842c-e362-5a71-af88-16640fd9e658"
+    },
+    {
+      "id": "46aacf67-14c3-575b-aae1-0bed3d04fa37",
+      "name": "Gnani Evon Chat Model",
+      "type": "n8n-nodes-gnani.gnaniEvonChatModel",
+      "typeVersion": 1,
+      "position": [
+        380,
+        240
+      ],
+      "parameters": {
+        "model": "evon-v3.5",
+        "options": {
+          "reasoningEffort": "low",
+          "reasoningBudget": 96,
+          "maxTokens": 256
+        }
+      }
+    },
+    {
+      "id": "719ed199-636f-5fbf-9e46-409f8529d600",
+      "name": "Conversation memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        590,
+        240
+      ],
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $workflow.id + ':' + $('Ask by voice').first().json.conversation }}",
+        "contextWindowLength": 5
+      }
+    },
+    {
+      "id": "c1d5057f-c10a-57dc-9169-00bd60891907",
+      "name": "Calculator",
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        800,
+        240
+      ],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Ask by voice": {
+      "main": [
+        [
+          {
+            "node": "Transcribe with Prisma",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe with Prisma": {
+      "main": [
+        [
+          {
+            "node": "Voice assistant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voice assistant": {
+      "main": [
+        [
+          {
+            "node": "Speak with Timbre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Speak with Timbre": {
+      "main": [
+        [
+          {
+            "node": "Return spoken reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gnani Evon Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Voice assistant",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversation memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Voice assistant",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "Voice assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
