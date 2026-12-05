@@ -1,0 +1,10 @@
+{
+	"node": "n8n-nodes-gnani.gnaniEvonChatModel",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Communication"],
+	"resources": {
+		"primaryDocumentation": [{ "url": "https://docs.gnani.ai/api/LLM/overview" }],
+		"credentialDocumentation": [{ "url": "https://github.com/ANAMASGARD/n8n-gnani-node#credentials" }]
+	}
+}

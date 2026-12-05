@@ -43,6 +43,7 @@ check_registered_type() {
   return 1
 }
 check_registered_type nodes n8n-nodes-gnani.gnani
+check_registered_type nodes n8n-nodes-gnani.gnaniEvonChatModel
 check_registered_type credentials gnaniApi
 test -f "$nodes/node_modules/n8n-nodes-gnani/dist/nodes/Gnani/gnani.svg"
 if [[ -n "${CHROME_BIN:-}" ]]; then node scripts/editor-check.cjs "$dir"; fi

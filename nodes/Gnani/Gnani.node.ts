@@ -8,6 +8,7 @@ import type {
 import { fields } from './fields';
 import { speech } from './speech';
 import { batch } from './batch';
+import { chat } from './chat';
 export class Gnani implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Gnani AI',
@@ -16,7 +17,7 @@ export class Gnani implements INodeType {
 		version: 1,
 		icon: { light: 'file:gnani.svg', dark: 'file:gnani.svg' },
 		usableAsTool: undefined,
-		description: 'Transcribe recordings and generate speech with Gnani AI',
+		description: 'Transcribe audio, generate speech, and chat with Gnani AI',
 		defaults: { name: 'Gnani AI' },
 		subtitle: '={{$parameter["operation"]}}',
 		inputs: [NodeConnectionTypes.Main],
@@ -29,9 +30,16 @@ export class Gnani implements INodeType {
 		for (let i = 0; i < this.getInputData().length; i++) {
 			try {
 				const op = String(this.getNodeParameter('operation', i));
-				if (this.getNodeParameter('resource', i) === 'batch')
-					out.push(...(await batch(this, i, op)));
-				else out.push(await speech(this, i, op));
+				switch (this.getNodeParameter('resource', i)) {
+					case 'batch':
+						out.push(...(await batch(this, i, op)));
+						break;
+					case 'chat':
+						out.push(...(await chat(this, i)));
+						break;
+					default:
+						out.push(await speech(this, i, op));
+				}
 			} catch (err) {
 				const message = err instanceof Error ? err.message : 'Operation failed';
 				if (this.continueOnFail()) {

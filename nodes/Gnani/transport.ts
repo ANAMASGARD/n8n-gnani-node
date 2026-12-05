@@ -1,5 +1,11 @@
 import { NodeApiError, NodeOperationError, sleepUnlessExecutionCancelled } from 'n8n-workflow';
-import type { IExecuteFunctions, IHttpRequestOptions, IDataObject } from 'n8n-workflow';
+import type {
+	IExecuteFunctions,
+	IHttpRequestOptions,
+	IDataObject,
+	ISupplyDataFunctions,
+} from 'n8n-workflow';
+export type RequestContext = IExecuteFunctions | ISupplyDataFunctions;
 export const origin = 'https://api.vachana.ai';
 export function object(value: unknown): value is IDataObject {
 	return (
@@ -7,7 +13,7 @@ export function object(value: unknown): value is IDataObject {
 	);
 }
 export async function request(
-	ctx: IExecuteFunctions,
+	ctx: RequestContext,
 	index: number,
 	path: string,
 	opts: Omit<IHttpRequestOptions, 'url'> = {},
@@ -28,7 +34,7 @@ export async function request(
 		url: url.href,
 		timeout: 90000,
 		disableFollowRedirect: true,
-		abortSignal: ctx.getExecutionCancelSignal(),
+		abortSignal: opts.abortSignal ?? ctx.getExecutionCancelSignal(),
 		maxResponseBodyBytes: 64 * 1024 * 1024,
 		ignoreHttpStatusErrors: true,
 		returnFullResponse: true,
@@ -57,6 +63,7 @@ export async function request(
 			}
 		}
 		if (status >= 200 && status < 300 && result.body?.success !== false) return result;
+		if (opts.encoding === 'stream') result.body?.destroy?.();
 		let details = result.body;
 		if (Buffer.isBuffer(details)) {
 			try {

@@ -1,7 +1,7 @@
 {
     "name": "n8n-nodes-gnani",
-    "version": "0.2.2",
-    "description": "n8n community node for Gnani AI speech-to-text, text-to-speech, and batch transcription in 10 languages",
+    "version": "0.3.0",
+    "description": "Use Gnani AI in n8n for Evon chat and voice agents, Prisma transcription, and Timbre speech generation",
     "license": "MIT",
     "homepage": "https://www.gnani.ai/",
     "keywords": [
@@ -34,12 +34,14 @@
     ],
     "n8n": {
         "n8nNodesApiVersion": 1,
+        "aiNodeSdkVersion": 1,
         "strict": true,
         "credentials": [
             "dist/credentials/GnaniApi.credentials.js"
         ],
         "nodes": [
-            "dist/nodes/Gnani/Gnani.node.js"
+            "dist/nodes/Gnani/Gnani.node.js",
+            "dist/nodes/Evon/GnaniEvonChatModel.node.js"
         ]
     },
     "devDependencies": {
@@ -53,6 +55,7 @@
         "typescript": "5.9.2"
     },
     "peerDependencies": {
+        "@n8n/ai-node-sdk": "*",
         "n8n-workflow": "*"
     },
     "repository": {
