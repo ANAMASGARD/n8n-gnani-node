@@ -49,8 +49,8 @@
         "@n8n/scan-community-package": "0.45.0",
         "@types/node": "24.19.4",
         "eslint": "9.32.0",
-        "flatted": "3.4.2",
-        "prettier": "3.10.1",
+        "flatted": "3.5.1",
+        "prettier": "3.10.2",
         "release-it": "^21.1.0",
         "typescript": "5.9.2"
     },
