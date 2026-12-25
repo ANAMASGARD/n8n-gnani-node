@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Documentation
+
+- Add a three-step recording-to-reply guide and explain when to use the Evon chat action or the AI Agent model.
+- Clarify which speech and Batch features ship in 0.3.0 and separate earlier live test results from offline checks.
+- Map both nodes, the shared credential, tests and release checks in the contributor guide.
+
 ## 0.3.0 – December 5, 2026
 
 - Add Evon v3.5 chat completions with prompt or message history, reasoning controls, structured output, function calling, web search and server-sent events.
